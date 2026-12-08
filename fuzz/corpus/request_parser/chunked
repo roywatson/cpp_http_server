@@ -1,0 +1,14 @@
+APOST /up HTTP/1.1
+Host: x
+Transfer-Encoding: chunked
+
+5;a=b
+hello
+6;q="x y"
+ world
+0
+Checksum: 1
+
+GET / HTTP/1.1
+Host: x
+

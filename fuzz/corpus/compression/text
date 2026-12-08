@@ -1,0 +1,55 @@
+# Design note: middleware
+
+Phase 12's second stretch feature is a middleware chain: layers that run
+around every request, for concerns that belong to no single route, such as
+CORS headers, timing, authentication or security headers.
+
+## The shape
+
+A middleware is any callable taking the request and the rest of the chain:
+
+```cpp
+router.use([](const http::Request& request, http::Next next) {
+    if (!request.headers.contains("Authorization")) {
+        return http::Response::error(http::Status::Unauthorized);  // Answer without routing.
+    }
+    http::Response response = next(request);                         // Everything inside.
+    response.headers.set("Cache-Control", "no-store");               // Adjust the result.
+    return response;
+});
+```
+
+The `Middleware` concept checks the signature at the `use()` call, so a
+wrong lambda fails to compile there, with the concept named in the error.
+
+```
+           request                                           response
+ ───────────────────────►  server_timing  ──────────────────────────────►
+                         ┌───────────────────────────────────────────┐
+                         │  cors                                     │
+                         │   ┌───────────────────────────────────┐   │
+                         │   │ routing: 404 / 405 / handler      │   │
+                         │   └───────────────────────────────────┘   │
+                         └───────────────────────────────────────────┘
+```
+
+- **Order:** the first middleware added is the outermost. It sees the
+  request first and the response last, so `server_timing()` added first
+  times everything else.
+- **Scope:** middleware wraps routing, not just handlers, so it applies to
+  404s and 405s too. That is what CORS needs: a preflight is an `OPTIONS`
+  request that no route handles, and the CORS layer answers it before
+  routing would turn it into a 405.
+- **Exceptions:** each layer is run inside a `try`. An exception from a
+  handler or a middleware becomes a 500 at that layer, so the layers
+  outside it still get a response to adjust (a timing or CORS header on a
+  500, for example). `Router::handle()` stays `noexcept`.
+- **Concurrency:** middleware is called concurrently from the server's
+  threads, like handlers, so it must be safe to call that way. The
+  built-in ones keep no mutable state.
+
+## Decisions
+
+- **`Next` is a small handle, not a `std::function`.** It holds a pointer
+  to the router and the index of the next layer, and calling it runs that
+  layer. Building the

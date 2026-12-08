@@ -1,0 +1,83 @@
+---
+# Broad check groups are enabled, and a few are disabled deliberately:
+#
+#   bugprone-easily-swappable-parameters  too noisy for (pointer, size)-style APIs
+#   *-magic-numbers                       named constants are used where they add meaning
+#   misc-include-cleaner                  false positives on standard/system headers
+#   modernize-use-trailing-return-type    a style choice; this project doesn't use it
+#   portability-avoid-pragma-once         every supported compiler handles #pragma once
+#   readability-identifier-length         short names (n, ec, fd) are idiomatic in context
+#   readability-make-member-function-const
+#       I/O on a handle type (e.g. Socket::read_some) only reads the fd member,
+#       but changes the resource's state; constness is decided by hand.
+#   cppcoreguidelines-avoid-const-or-ref-data-members
+#       non-copyable types borrow non-null collaborators by reference on purpose
+#   performance-enum-size                 int-sized enums are idiomatic; packing them saves nothing here
+#   readability-trailing-comma            clutters short braced lists such as {"http://", "https://"}
+#   cppcoreguidelines-pro-bounds-avoid-unchecked-container-access
+#       bans operator[] outright; debug builds instead enable the standard
+#       library's bounds checks (see cmake/ProjectOptions.cmake).
+Checks: >
+  bugprone-*,
+  cert-*,
+  clang-analyzer-*,
+  concurrency-*,
+  cppcoreguidelines-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -cppcoreguidelines-avoid-const-or-ref-data-members,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -readability-magic-numbers,
+  -misc-include-cleaner,
+  -modernize-use-trailing-return-type,
+  -performance-enum-size,
+  -portability-avoid-pragma-once,
+  -readability-identifier-length,
+  -readability-make-member-function-const,
+  -readability-trailing-comma
+
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/(include|src|app|tests)/.*'
+# Third-party code fetched into the build tree (e.g. Catch2 under _deps/src/).
+ExcludeHeaderFilterRegex: '.*/_deps/.*'
+FormatStyle: file
+
+CheckOptions:
+  - key: misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic
+    value: true
+  - key: readability-identifier-naming.NamespaceCase
+    value: lower_case
+  - key: readability-identifier-naming.ClassCase
+    value: CamelCase
+  - key: readability-identifier-naming.StructCase
+    value: CamelCase
+  - key: readability-identifier-naming.EnumCase
+    value: CamelCase
+  - key: readability-identifier-naming.EnumConstantCase
+    value: CamelCase
+  - key: readability-identifier-naming.FunctionCase
+    value: lower_case
+  - key: readability-identifier-naming.VariableCase
+    value: lower_case
+  - key: readability-identifier-naming.ParameterCase
+    value: lower_case
+  - key: readability-identifier-naming.PrivateMemberCase
+    value: lower_case
+  - key: readability-identifier-naming.PrivateMemberSuffix
+    value: _
+  - key: readability-identifier-naming.ProtectedMemberCase
+    value: lower_case
+  - key: readability-identifier-naming.ProtectedMemberSuffix
+    value: _
+  - key: readability-identifier-naming.TemplateParameterCase
+    value: CamelCase
+  - key: readability-identifier-naming.ConceptCase
+    value: CamelCase
+  - key: readability-identifier-naming.MacroDefinitionCase
+    value: UPPER_CASE
+...

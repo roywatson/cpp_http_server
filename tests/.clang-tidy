@@ -1,0 +1,23 @@
+---
+# Test-only adjustments on top of the project configuration.
+InheritParentConfig: true
+
+# Catch2's assertion macros combine ResultDisposition enum values as bit
+# flags. The analyzer follows paths from our test code into those macros and
+# reports the combined values as out of range: a false positive.
+#
+# Test tables of small structs read better with positional initializers than
+# with designated ones on every row.
+#
+# Each Catch2 assertion macro expands to branches, so the cognitive complexity
+# score of a test reflects how many assertions it makes, not how hard it is to read.
+#
+# Test coroutines take their arguments by reference and run to completion (or
+# are destroyed) inside the test case, while those arguments are alive. The
+# dangling that the coroutine-reference check guards against can't happen.
+Checks: >
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
+  -cppcoreguidelines-avoid-reference-coroutine-parameters,
+  -modernize-use-designated-initializers,
+  -readability-function-cognitive-complexity
+...
