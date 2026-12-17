@@ -12,7 +12,7 @@ A request goes through these steps, the same way in both I/O models:
 - **Write** - serialize the response, framed by `Content-Length` or chunked coding, and write it, however slowly the client reads.
 - **Repeat or close** - keep the connection for the next request, or close it gracefully so the response isn't lost to a reset.
 
-This is the `core` version, 1.0.1, where the implementation plan was complete. Development continued afterwards (streamed static files, range requests, HTTP/2, asynchronous handlers and WebSockets) until the library had doubled in size, past what a reviewer can read in an afternoon. Rather than present all of it, this repository presents the version that meets the project's original goal.
+This is the `core` version: 1.0.1, where the implementation plan was complete, plus two security fixes released as 1.0.2 (a directory redirect that could send a browser to another host, and CORS that allowed credentials for any origin). Development continued afterwards (streamed static files, range requests, HTTP/2, asynchronous handlers and WebSockets) until the library had doubled in size, past what a reviewer can read in an afternoon. Rather than present all of it, this repository presents the version that meets the project's original goal.
 
 There is no networking library and no web framework. The only runtime dependencies are zlib (for gzip) and OpenSSL (for HTTPS). Catch2 is used for the tests.
 

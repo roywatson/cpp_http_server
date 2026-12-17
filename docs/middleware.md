@@ -97,6 +97,10 @@ Points worth noting:
 - **Credentials imply naming the origin.** Browsers refuse
   `Access-Control-Allow-Origin: *` on a request with cookies, so with
   `allow_credentials` the middleware echoes the (allowed) origin instead.
+  That is why credentials need the origins listed: with `"*"` the origin
+  echoed would be any website's, letting every site read responses made
+  with the user's cookies. `cors()` throws `std::invalid_argument` for
+  that combination. (Until 1.0.2 it was accepted.)
 - **Disallowed origins get the route's normal response, not a 403.** CORS
   only tells the browser what a script may read. It isn't access control:
   any non-browser client can send the same request. Refusing on the server

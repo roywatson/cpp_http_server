@@ -109,6 +109,12 @@ TEST_CASE("StaticFiles redirects a directory without a trailing slash", "[static
     CHECK(response.status == Status::MovedPermanently);
     CHECK(response.headers.get("Location") == "/docs/");
 
+    SECTION("a path starting with // can't redirect to another host") {
+        // A browser reads "//docs/" as the host "docs": an open redirect.
+        CHECK(get(router, "//docs").headers.get("Location") == "/docs/");
+        CHECK(get(router, "///docs").headers.get("Location") == "/docs/");
+    }
+
     SECTION("the Location is percent-encoded and keeps the query") {
         site.dir.make_directory("www/my docs");
         Request request;

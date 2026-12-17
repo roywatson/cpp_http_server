@@ -14,7 +14,7 @@ if(HTTP_BUILD_FUZZERS AND NOT DEFINED CMAKE_CXX_COMPILER AND NOT DEFINED ENV{CXX
 endif()
 
 project(cpp_http_server
-    VERSION 1.0.1
+    VERSION 1.0.2
     DESCRIPTION "A small HTTP/1.1 server in modern C++20"
     LANGUAGES CXX)
 

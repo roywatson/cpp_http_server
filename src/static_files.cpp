@@ -267,7 +267,14 @@ Response StaticFiles::operator()(const Request& request, const PathParams& param
 Response StaticFiles::serve_directory(const Request& request, const fs::path& directory,
                                       bool has_trailing_slash) const {
     if (!has_trailing_slash) {
-        std::string location = percent_encode_path(request.path + "/");
+        // "//host/" in a Location is another host to a browser, so a path
+        // such as "//example.com" (served as the directory "example.com")
+        // must not redirect there. Leading slashes collapse to one.
+        std::string_view path = request.path;
+        while (path.starts_with("//")) {
+            path.remove_prefix(1);
+        }
+        std::string location = percent_encode_path(std::string{path} + "/");
         if (!request.query.empty()) {
             location += "?" + request.query;
         }

@@ -80,6 +80,13 @@ struct CorsPolicy {
         , max_age{options.max_age ? std::to_string(options.max_age->count()) : ""} {
         require_tokens(options.allowed_headers, "allowed_headers");
         require_tokens(options.exposed_headers, "exposed_headers");
+        // Credentials name the requesting origin, so with "*" any website
+        // could read responses meant for the user's own session: the
+        // classic CORS misconfiguration. Origins must then be listed.
+        if (any_origin && credentials) {
+            throw std::invalid_argument(
+                "CorsOptions: allow_credentials needs the origins listed, not \"*\"");
+        }
     }
 
     [[nodiscard]] bool allows(std::string_view origin) const {
@@ -87,8 +94,9 @@ struct CorsPolicy {
     }
 
     /// Whether responses name the requesting origin, rather than "*", and
-    /// so differ by origin.
-    [[nodiscard]] bool names_origin() const noexcept { return !any_origin || credentials; }
+    /// so differ by origin. (Credentials need listed origins, so they name
+    /// it too.)
+    [[nodiscard]] bool names_origin() const noexcept { return !any_origin; }
 
     [[nodiscard]] Response apply(const Request& request, const Next& next) const {
         const auto origin = request.headers.get("Origin");
